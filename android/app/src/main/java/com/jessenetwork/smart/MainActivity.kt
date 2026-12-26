@@ -217,7 +217,11 @@ class MainActivity : Activity() {
         }
         body.line("Choose a path", 22, bold = true, gap = 24)
         listOf(0, 1, 3, 14).forEach { tile(it) }
-        body.button("Browse all ${courses.size} tracks") { tab = 1; navigate() }
+        body.button("Browse all ${courses.size} tracks") {
+            query = ""
+            tab = 1
+            navigate()
+        }
     }
 
     private fun tile(index: Int) {
