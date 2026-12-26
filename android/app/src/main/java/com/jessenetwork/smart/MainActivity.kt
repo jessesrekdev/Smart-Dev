@@ -41,6 +41,7 @@ class MainActivity : Activity() {
             })
         }
     }
+    private var query = ""
     private var tab = 0
     private var course = -1
     private var lesson = -1
@@ -55,6 +56,7 @@ class MainActivity : Activity() {
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(0) { back() }
         }
+        query = state?.getString("query").orEmpty()
         tab = state?.getInt("tab") ?: 0
         course = state?.getInt("course") ?: -1
         lesson = state?.getInt("lesson") ?: -1
@@ -74,6 +76,7 @@ class MainActivity : Activity() {
     }
 
     override fun onSaveInstanceState(out: Bundle) {
+        out.putString("query", query)
         out.putInt("tab", tab)
         out.putInt("course", course)
         out.putInt("lesson", lesson)
@@ -230,8 +233,13 @@ class MainActivity : Activity() {
             }
             if (body.childCount == start) body.line("No matching tracks. Try Web or Mobile.")
         }
-        filter("")
-        search.doAfterTextChanged { filter(it.toString()) }
+        search.setText(query)
+        search.setSelection(query.length)
+        filter(query)
+        search.doAfterTextChanged {
+            query = it.toString()
+            filter(query)
+        }
     }
 
     private fun bookmarks() {
