@@ -132,6 +132,20 @@ class MainActivity : Activity() {
         show()
     }
 
+    private fun refreshLesson() {
+        body.removeAllViews()
+        val track = courses[course]
+        backLink(track)
+        practice(track)
+    }
+
+    private fun backLink(track: Course) {
+        body.line("‹   " + if (lesson < 0) "Back" else track.name, 17, muted, true).apply {
+            minHeight = dp(48)
+            setOnClickListener { back() }
+        }
+    }
+
     private fun show() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -171,10 +185,7 @@ class MainActivity : Activity() {
             }
         } else {
             val track = courses[course]
-            body.line("‹   " + if (lesson < 0) "Back" else track.name, 17, muted, true).apply {
-                minHeight = dp(48)
-                setOnClickListener { back() }
-            }
+            backLink(track)
             if (lesson < 0) overview(track) else practice(track)
         }
         setContentView(root)
@@ -277,7 +288,7 @@ class MainActivity : Activity() {
         val item = track.lessons[lesson]
         body.line("Practice ${lesson+1} / ${track.lessons.size}", 14, muted, true)
         body.line(item.question, 26, bold = true)
-        if (lesson == 0 && !done(item)) body.line(track.intro, 15, muted)
+        if (lesson == 0) body.line(track.intro, 15, muted)
         panel(ink) {
             line(item.code, 16, lime).apply {
                 typeface = Typeface.MONOSPACE
@@ -302,7 +313,7 @@ class MainActivity : Activity() {
                     prefs.edit().putInt("last", course).apply {
                         if (first) putBoolean(item.id, true)
                     }.apply()
-                    show()
+                    refreshLesson()
                     if (first) learned++
                 }
             }
@@ -322,7 +333,7 @@ class MainActivity : Activity() {
         }
         body.button(if (saved(item)) "Remove from saved" else "Save for review", Color.WHITE) {
             prefs.edit().putBoolean("saved/" + item.id, !saved(item)).apply()
-            show()
+            refreshLesson()
         }
     }
 
