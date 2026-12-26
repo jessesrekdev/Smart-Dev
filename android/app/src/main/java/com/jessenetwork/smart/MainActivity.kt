@@ -43,6 +43,7 @@ class MainActivity : Activity() {
     }
     private var query = ""
     private var tab = 0
+    private var fromOverview = false
     private var course = -1
     private var lesson = -1
     private var response: String? = null
@@ -58,6 +59,7 @@ class MainActivity : Activity() {
         }
         query = state?.getString("query").orEmpty()
         tab = state?.getInt("tab") ?: 0
+        fromOverview = state?.getBoolean("fromOverview") ?: false
         course = state?.getInt("course") ?: -1
         lesson = state?.getInt("lesson") ?: -1
         response = state?.getString("response")
@@ -78,6 +80,7 @@ class MainActivity : Activity() {
     override fun onSaveInstanceState(out: Bundle) {
         out.putString("query", query)
         out.putInt("tab", tab)
+        out.putBoolean("fromOverview", fromOverview)
         out.putInt("course", course)
         out.putInt("lesson", lesson)
         out.putString("response", response)
@@ -126,6 +129,7 @@ class MainActivity : Activity() {
     private fun saved(item: Lesson) = prefs.getBoolean("saved/" + item.id, false)
 
     private fun navigate(c: Int = -1, l: Int = -1) {
+        if (lesson < 0) fromOverview = course >= 0
         course = c
         lesson = l
         response = null
@@ -140,7 +144,7 @@ class MainActivity : Activity() {
     }
 
     private fun backLink(track: Course) {
-        body.line("‹   " + if (lesson < 0) "Back" else track.name, 17, muted, true).apply {
+        body.line("‹   " + if (lesson < 0 || !fromOverview) "Back" else track.name, 17, muted, true).apply {
             minHeight = dp(48)
             setOnClickListener { back() }
         }
@@ -353,7 +357,7 @@ class MainActivity : Activity() {
 
     private fun back() {
         when {
-            lesson >= 0 -> navigate(course)
+            lesson >= 0 && fromOverview -> navigate(course)
             course >= 0 -> navigate()
             tab != 0 -> { tab = 0; navigate() }
             else -> finish()
